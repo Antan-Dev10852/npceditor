@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "npceditor:item/npc_editor_wand"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "npceditor",
+  "version": "${version}",
+  "name": "Cobblemon NPC Editor",
+  "description": "In-game NPC creation, customization and management for Cobblemon.",
+  "authors": ["antan"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      { "adapter": "kotlin", "value": "antan.npceditor.NpcEditorMod" }
+    ],
+    "client": [
+      { "adapter": "kotlin", "value": "antan.npceditor.client.NpcEditorClient" }
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "cobblemon": "*"
+  }
+}

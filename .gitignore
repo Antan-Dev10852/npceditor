@@ -1,0 +1,10 @@
+# Project exclude paths
+/.idea/
+/.kotlin/
+/gradle/
+/.gradle/
+/build/
+/build/classes/java/main/
+/libs/
+/run/
+
