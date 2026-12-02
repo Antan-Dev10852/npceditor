@@ -78,7 +78,7 @@ class NpcEditorScreen(private val startMode: String) : Screen(Text.literal("NPC 
     private var py = 0
     private var pw = 0
     private var ph = 0
-    private var sideW = 96
+    private var sideW = 100
     private var footerH = 24
     private var cx = 0
     private var cy = 0
@@ -767,18 +767,20 @@ class NpcEditorScreen(private val startMode: String) : Screen(Text.literal("NPC 
     }
 
     private fun buildAdvancedTools() {
-        val cw3 = (cw - 8) / 3
+        val avail = cw - 62
+        val secW = avail / 2
+        val btnW = (avail - secW - 8) / 2
         label(cx, advRow(0) + 4, "Clipboard")
-        cycleButton(cx + 62, advRow(0), cw3 + 20, "Section: " + clipSection.label, "Part of the configuration to copy or paste") {
+        cycleButton(cx + 62, advRow(0), secW, "Section: " + clipSection.label, "Part of the configuration to copy or paste") {
             clipSection = ClipSection.entries[(clipSection.ordinal + 1) % ClipSection.entries.size]
             rebuild()
         }.active = true
-        smallButton(cx + 62 + cw3 + 24, advRow(0), cw3 - 24, "Copy", true, ConfigClipboard.summary()) {
+        smallButton(cx + 62 + secW + 4, advRow(0), btnW, "Copy", true, ConfigClipboard.summary()) {
             ConfigClipboard.copy(clipSection, draft)
             toast("Copied " + clipSection.label + ".", false)
             rebuild()
         }
-        smallButton(cx + 62 + cw3 * 2, advRow(0), cw3 - 12, "Paste", ClientState.canEdit && ConfigClipboard.section != null, ConfigClipboard.summary()) {
+        smallButton(cx + 62 + secW + 8 + btnW, advRow(0), btnW, "Paste", ClientState.canEdit && ConfigClipboard.section != null, ConfigClipboard.summary()) {
             ConfigClipboard.paste(draft)?.let {
                 draft = it
                 toast("Pasted " + (ConfigClipboard.section?.label ?: "") + ". Save to apply.", false)
@@ -883,7 +885,9 @@ class NpcEditorScreen(private val startMode: String) : Screen(Text.literal("NPC 
             label(cx, y + 4, r.first)
             field(cx + lw, y, fw, r.second, ClientState.maxDialogue, "Lines separated by |", true, r.third)
         }
-        lines.add(Label(cx, cy + 24 + 5 * 22 + 4, "Separate lines with |  Placeholders: {player} {npc} {wins} {losses} {pokemon_count} {time}"))
+        lines.add(Label(cx, cy + 24 + 5 * 22 + 4, "Separate lines with |"))
+        lines.add(Label(cx, cy + 24 + 5 * 22 + 16, "Placeholders: {player} {npc} {wins} {losses}"))
+        lines.add(Label(cx, cy + 24 + 5 * 22 + 28, "{pokemon_count} {time}"))
     }
 
     private fun nodes(): MutableList<DialogueNode> = draft.interaction.nodes
@@ -1631,10 +1635,10 @@ class NpcEditorScreen(private val startMode: String) : Screen(Text.literal("NPC 
         addDrawableChild(FlatButton(rx, libraryY, third, bh, "Templates", tip = "Built-in and saved NPC templates") {
             client?.setScreen(TemplateScreen(this))
         })
-        addDrawableChild(FlatButton(rx + third + 4, libraryY, third, bh, "Management", tip = "Manage every NPC in the world") {
+        addDrawableChild(FlatButton(rx + third + 4, libraryY, third, bh, "Manage", tip = "Manage every NPC in the world") {
             client?.setScreen(ManagementScreen(this))
         })
-        addDrawableChild(FlatButton(rx + (third + 4) * 2, libraryY, third, bh, "Import/Export", tip = "Files, datapack export and backups") {
+        addDrawableChild(FlatButton(rx + (third + 4) * 2, libraryY, third, bh, "Files", tip = "Files, datapack export and backups") {
             client?.setScreen(TransferScreen(this))
         })
         row = 4
@@ -1836,7 +1840,10 @@ class NpcEditorScreen(private val startMode: String) : Screen(Text.literal("NPC 
                 context.drawText(textRenderer, "Preview unavailable", r[0] + 6, r[1] + 16, p.muted, false)
             }
         }
-        if (r[3] > 50) context.drawText(textRenderer, "drag: rotate   scroll: zoom", r[0] + 4, r[1] + r[3] - 11, Ui.withAlpha(p.muted, 0.7f), false)
+        if (r[3] > 50) {
+            val hint = if (textRenderer.getWidth("drag: rotate   scroll: zoom") <= r[2] - 8) "drag: rotate   scroll: zoom" else "drag / scroll"
+            context.drawText(textRenderer, hint, r[0] + 4, r[1] + r[3] - 11, Ui.withAlpha(p.muted, 0.7f), false)
+        }
         if (data.nameVisible) {
             val name = NpcApplier.buildName(data)
             context.drawCenteredTextWithShadow(textRenderer, name, r[0] + r[2] / 2, r[1] + 4, 0xFFFFFFFF.toInt())

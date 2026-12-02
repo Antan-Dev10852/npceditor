@@ -12,7 +12,13 @@ object Lang {
         if (text.isEmpty()) return text
         return cache.getOrPut(text) {
             val k = key(text)
-            if (I18n.hasTranslation(k)) I18n.translate(k) else text
+            if (!I18n.hasTranslation(k)) return@getOrPut text
+            val translated = I18n.translate(k)
+            when {
+                translated.equals(text, ignoreCase = true) -> text
+                text.length > 3 && text == text.uppercase() && text.any { it.isLetter() } -> translated.uppercase()
+                else -> translated
+            }
         }
     }
 
